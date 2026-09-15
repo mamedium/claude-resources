@@ -19,6 +19,14 @@ Create or switch to a git worktree for branch: `$ARGUMENTS`
    - Branch name: `$ARGUMENTS`
    - Worktree path: `../<repo-name>-$ARGUMENTS` (sibling to current repo)
 
+   **Sophiie monorepo override (`/Users/mza/Documents/work/sophiie-ai/monorepo`):** the worktree
+   dir MUST be self-describing — `../ENG-XXXX-Short-Title`, e.g. `../ENG-3299-Inquiries-Train-Subpages`.
+   Uppercase Linear ID first, then 2-5 `Title-Case-With-Hyphens` words from the ticket title
+   (trimmed to what makes it recognisable, not the whole title). The **branch** is unchanged —
+   still Linear's exact `gitBranchName` (`mamed/eng-3299`), never derived from the dir name.
+   `monorepo-eng-XXXX` is the legacy shape: still matched when scanning, never created.
+   Fetch the title from Linear if you only have the ID; don't invent one.
+
 3. **Check if branch exists (local or remote)**
    ```bash
    git branch -a | grep -E "(^|\s)$ARGUMENTS$|remotes/origin/$ARGUMENTS$"
@@ -54,3 +62,11 @@ Create or switch to a git worktree for branch: `$ARGUMENTS`
 - If the worktree already exists, inform the user and ask if they want to remove and recreate it
 - If git fetch fails, check network connectivity
 - If pnpm install fails, suggest running it manually
+
+## One worktree = one stack (Mamed, 2026-08-03)
+
+A worktree is a **merge unit**, not just a checkout. Everything built in it ships as one stack:
+fold into its existing PR when the size hook allows, otherwise add a layer to that branch — never a
+fresh PR based on `dev`. So think before creating a NEW worktree for a ticket that touches a surface
+an existing worktree already owns: reusing that worktree keeps the work in one merge pass, and a new
+worktree commits you to a separate one. A genuinely different surface still earns its own.
