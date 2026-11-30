@@ -11,6 +11,12 @@ allowed-tools:
 
 Manage dev servers on a GitHub Codespace. Syncs code from local, starts dev servers remotely, and forwards ports for local browser testing.
 
+
+## 🔴 Long runs on a shared codespace (2026-11-30)
+- **`/tmp` does not survive a STOP.** Stopping a codespace (`gh codespace stop`, or its idle timeout) wipes `/tmp`. Put long-run dirs (affected/e2e trees, ledgers, logs) under `$HOME`, never `/tmp`. On 2026-11-29/30 this lost every overnight affected run on eng6785 + vigilant-goggles, then ENG-2294/8038/8313 run dirs on eng6338 when one session stopped it.
+- **Never stop a codespace another session may be using.** Check `pgrep -fa "vitest|test-runner|cs-aff"` on it first; leave it running if anything else is there.
+- **A detached run is not activity.** Keep one ssh poll open for the whole run, or the idle timeout stops it.
+
 ## Configuration
 
 This skill reads its config from `~/.config/claude-resources/codespace-dev.yaml`.
@@ -328,7 +334,7 @@ gh codespace ssh -c CODESPACE_NAME -- tail -50 /tmp/APP-dev.log
 
 **SSH connection fails (exit 255):**
 - The codespace may be stopped. Run `gh codespace list` to check status.
-- If stopped, tell the user to start it: `gh codespace start -c CODESPACE_NAME`
+- If stopped, wake it with `gh codespace ssh -c CODESPACE_NAME` (there is no `gh codespace start` subcommand; checked 2026-10-06)
 - If the codespace name changed, update `~/.config/claude-resources/codespace-dev.yaml` with the new name.
 
 **Port already in use locally:**
