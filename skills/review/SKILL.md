@@ -157,7 +157,7 @@ Each agent receives the diff, the list of changed files, its domain focus, exist
 
 This prevents the pattern where agents reason from the diff alone without verifying assumptions against the actual codebase (e.g., citing wrong provider behaviour, missing how a framework API works).
 
-Instruction framing: "Find issues. Be thorough. Better to over-report than miss."
+Instruction framing: "Find issues. Report anything plausible; the depth pass filters false positives."
 
 Each finding must use the **structured output format** — not prose. This enables mechanical dedup in the conductor step:
 
