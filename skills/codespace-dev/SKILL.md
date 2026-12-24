@@ -14,6 +14,7 @@ Manage dev servers on a GitHub Codespace. Syncs code from local, starts dev serv
 
 ## 🔴 Long runs on a shared codespace (2026-11-30)
 - **`/tmp` does not survive a STOP.** Stopping a codespace (`gh codespace stop`, or its idle timeout) wipes `/tmp`. Put long-run dirs (affected/e2e trees, ledgers, logs) under `$HOME`, never `/tmp`. On 2026-11-29/30 this lost every overnight affected run on eng6785 + vigilant-goggles, then ENG-2294/8038/8313 run dirs on eng6338 when one session stopped it.
+- **A codespace also stops by itself 12 h after its start, even while in use** (2026-12-24: eng6338 04:52 -> 16:52, eng6785 05:54 -> 17:54 WIB). Stop time = `lastUsedAt` + 12 h (`gh codespace list --json name,state,lastUsedAt`). Start no run that cannot finish before it, and mirror logs to the Mac while they run. `$HOME` and `/workspaces` share one 63 GB disk that can be full (eng6338: 100%): `df -h` first. harness-doctor `codespace_limit` warns dev-control 30 min before.
 - **Never stop a codespace another session may be using.** Check `pgrep -fa "vitest|test-runner|cs-aff"` on it first; leave it running if anything else is there.
 - **A detached run is not activity.** Keep one ssh poll open for the whole run, or the idle timeout stops it.
 
